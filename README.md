@@ -23,14 +23,14 @@ for rendered plots.
 측정하는 PDPT(Photodiode-based Planck Thermometry) 시스템을 개발했다. 이 시스템은 두 파장의
 복사 강도 비를 이용해 방사율(emissivity) 변화의 영향을 상쇄하는 방식으로 동작한다.
 
-실험 도중 레이저 장비 고장으로 실험이 미완에 그쳐 남아 있는 실측 데이터가 없고, 이를 보완하기 위해
-문헌 데이터와 물리식을 바탕으로 다변수 캘리브레이션 모델링을 시도했다.
+공개할 수 있는 실측 데이터가 없어, 문헌 데이터와 물리식을 바탕으로 다변수 캘리브레이션 모델링을
+시도했다. 코드는 AI 코딩 도구와 함께 작성했다.
 
 ## 이전 버전의 문제
 
 초기 버전은 캘리브레이션 모델의 R²이 1.0에 근접하게 나왔다. 물리 계측 데이터에서 잔차가
-사실상 0이라는 것은 모델이 잘 맞았다는 뜻이 아니라 구조적 결함의 신호라고 판단해 원인을
-역추적했다. 확인 결과, 입력 피처로 쓴 전류값이 예측 대상인 온도값으로부터 보간(`np.interp`)되어
+사실상 0인 것은 구조적 결함의 신호일 수 있어, AI 코딩 도구와 함께 코드를 다시 검토했다.
+확인해 보니 입력 피처로 쓴 전류값이 예측 대상인 온도값으로부터 보간(`np.interp`)되어
 생성된 값이었다 — 사실상 타겟의 변형에 불과한 피처였다. **데이터 리키지**였다.
 
 ## 이번 버전에서 고친 것
@@ -62,6 +62,14 @@ for rendered plots.
 다변수 정보를 추가하면 이 치우침의 상당 부분이 보정된다. 이 개선의 대부분은 다변수 정보
 자체에서 오며, 알고리즘(선형 vs XGBoost)의 차이는 상대적으로 작다.
 
+![물리식 역산과 XGBoost의 예측·잔차 비교](figures/physics_vs_xgboost_residuals.png)
+
+왼쪽은 실제 온도 대비 예측, 오른쪽은 잔차 분포다. 물리식 단독 역산은 평균 -17.4 K로 한쪽에 치우치고, XGBoost는 -0.6 K다.
+
+![파장 간격에 따른 필요 측정 정밀도](figures/wavelength_gap_precision.png)
+
+캡스톤에서 고른 20 nm 간격에서는 1 K를 구분하려면 복사비를 약 107 ppm 정밀도로 측정해야 한다. 간격이 좁을수록 방사율 상쇄에는 유리하지만 요구 정밀도가 커진다.
+
 ## 이 저장소가 말하지 않는 것
 
 - 실측 데이터를 포함하지 않으며, 위 수치는 실제 계측 시스템의 성능이 아니다.
@@ -71,7 +79,9 @@ for rendered plots.
 ## 구성
 
 ```
-pdpt_calibration_simulation.ipynb   # 전체 분석 (물리 유도 → 데이터 생성 → 리키지 감사 → 비교)
+pdpt_calibration_simulation.ipynb   # 전체 분석 (물리 유도 → 데이터 생성 → 리키지 감사 → 비교), 실행 결과 포함
+figures/                            # README 그림
+requirements.txt
 README.md
 ```
 
@@ -80,7 +90,7 @@ README.md
 ```bash
 git clone https://github.com/yunhyuk-mun/pdpt-calibration.git
 cd pdpt-calibration
-pip install numpy pandas matplotlib scikit-learn xgboost jupyter
+pip install -r requirements.txt
 jupyter notebook pdpt_calibration_simulation.ipynb
 ```
 
